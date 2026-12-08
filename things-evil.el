@@ -277,8 +277,9 @@ If USE-GENERAL is non-nil, bind the keys using general.el."
     `(things-evil--define-text-object ,full-name
        ,docstring
        (things-evil--reset-after)
+       ;; evil negates the count when point is at the start of the selection
        (things-evil-range
-        (things-next-bounds ',adjusted-things count)
+        (things-next-bounds ',adjusted-things (abs count))
         type))))
 
 (cl-defmacro things-evil--define-last-text-object (name adjustment things
@@ -291,7 +292,7 @@ If USE-GENERAL is non-nil, bind the keys using general.el."
        ,docstring
        (things-evil--reset-after)
        (things-evil-range
-        (things-previous-bounds ',adjusted-things count)
+        (things-previous-bounds ',adjusted-things (abs count))
         type))))
 
 ;; TODO may need to bring back some previous code that prevented hanging

@@ -61,5 +61,27 @@ Point starts where TEXT has a |, which is removed."
   (things-test-with-text "|x (a) (b)"
     (should (= (things--seek-forward 'things-test-paren 1) 3))))
 
+(ert-deftest things-test-evil-seek-from-selection-start ()
+  "The next and previous objects keep their direction after o."
+  (skip-unless (and (require 'evil nil t) (require 'things-evil nil t)))
+  (eval '(progn
+           (things-evil--define-next-text-object things-test a things-test-paren)
+           (things-evil--define-last-text-object things-test a things-test-paren))
+        t)
+  (dolist (case '((things-evil-a-next-things-test . "(c)")
+                  (things-evil-a-previous-things-test . "(a)")))
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (emacs-lisp-mode)
+      (insert "(a) (bbb) (c)")
+      (evil-local-mode 1)
+      (evil-visual-char 6 8)
+      (evil-visual-exchange-corners)
+      (evil-visual-refresh)
+      (call-interactively (car case))
+      (evil-visual-expand-region)
+      (should (equal (buffer-substring (region-beginning) (region-end))
+                     (cdr case))))))
+
 (provide 'things-test)
 ;;; things-test.el ends here
